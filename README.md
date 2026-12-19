@@ -1,0 +1,2 @@
+# Memesis
+Superintelligence Deepfake Project
