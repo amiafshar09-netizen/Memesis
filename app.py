@@ -119,6 +119,18 @@ hr {border-color:var(--mm-edge)!important;margin:.9rem 0 1.1rem!important;}
 .memesis-gauge-legend {display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;font-size:.84rem;margin:.7rem 0 .1rem;}
 .memesis-gauge-legend .dot {display:inline-block;width:10px;height:10px;background:var(--mm-espresso);border-radius:50%;margin-right:6px;}
 .memesis-gauge-legend .cutoff {display:inline-block;width:9px;height:12px;border-left:2px dashed #526548;margin-right:3px;vertical-align:middle;}
+.memesis-evidence {display:grid;grid-template-columns:minmax(110px,.52fr) minmax(0,1.48fr);gap:1.2rem;align-items:center;padding:1.45rem 1.65rem;background:var(--mm-surface);border:1px solid var(--mm-edge);border-radius:10px;margin:0 0 1rem;}
+.memesis-evidence strong {font:400 clamp(2.5rem,5vw,4rem)/1 var(--mm-editorial);color:var(--mm-olive-deep);letter-spacing:-.045em;}
+.memesis-evidence p {margin:0 0 .35rem;line-height:1.5;}
+.memesis-evidence small {font-size:.8rem;color:var(--mm-muted);}
+.memesis-flow {max-width:900px;margin:.8rem auto 1rem;text-align:center;}
+.memesis-flow-node {border:1px solid var(--mm-edge);padding:.85rem 1rem;border-radius:8px;background:var(--mm-surface);}
+.memesis-flow-node strong {display:block;font-weight:700;font-size:1rem;}
+.memesis-flow-node span {display:block;color:var(--mm-muted);font-size:.9rem;line-height:1.45;margin:.18rem 0 0;}
+.memesis-flow-node.engine {background:#dfe5d8;border-color:#a6b29b;}
+.memesis-flow-node.review {background:#e9e2d5;}
+.memesis-flow-arrow {font-size:1.35rem;color:var(--mm-olive-deep);line-height:1.55;}
+.memesis-flow-branches {display:grid;grid-template-columns:1fr 1fr;gap:14px;}
 @media(max-width:850px) {
   .block-container {padding-top:1.25rem;}
   .memesis-hero {min-height:0;grid-template-columns:minmax(0,1fr);padding:31px 25px;}
@@ -127,6 +139,10 @@ hr {border-color:var(--mm-edge)!important;margin:.9rem 0 1.1rem!important;}
   .memesis-caption {display:none;}
   .memesis-research {padding:1.2rem;}
   .st-key-page [role="radiogroup"] label {padding:.32rem .4rem;}
+}
+@media(max-width:480px) {
+  .memesis-evidence {grid-template-columns:1fr;gap:.7rem;padding:1.2rem;}
+  .memesis-flow-branches {grid-template-columns:1fr;}
 }
 @media(prefers-reduced-motion:reduce) {* {scroll-behavior:auto!important;transition:none!important;}}
 </style>
@@ -185,11 +201,8 @@ def render_home():
     <section class="memesis-hero">
       <div class="memesis-hero-content">
         <div class="memesis-eyebrow">Image safety research</div>
-        <h1>Recognize harmful images <em>when they reappear.</em></h1>
-        <p>Memesis investigates whether image fingerprinting and machine learning can
-        recognize modified copies of previously reported images, helping protect
-        young people and others affected by harmful deepfakes while minimizing
-        incorrect matches.</p>
+        <h1>One report should reach <em>beyond one version.</em></h1>
+        <p>Memesis is a research prototype exploring how image fingerprinting and machine learning can help identify altered copies of previously reported harmful images, with the goal of reducing repeated harm and incorrect matches on social media.</p>
       </div>
       <div class="memesis-visual" aria-hidden="true">
         <div class="memesis-plaque back"></div>
@@ -197,11 +210,18 @@ def render_home():
       </div>
     </section>
     """, unsafe_allow_html=True)
+    st.markdown("""
+<div class="memesis-evidence">
+  <strong>1 in 25</strong>
+  <div><p>Teen respondents in Thorn's 2025 Youth Perspectives survey reported being targeted by AI-generated intimate deepfakes.</p>
+  <small>Survey evidence, not a population-wide estimate · <a href="https://www.thorn.org/blog/youth-perspectives-survey-2025/">Thorn, published July 2026</a></small></div>
+</div>
+""", unsafe_allow_html=True)
     a, b = st.columns([1, 1], gap="large")
     with a:
         st.subheader("The problem")
-        st.write("A harmful deepfake can keep circulating even after it has been reported. A repost may be cropped, compressed, or otherwise changed, making exact-file matching insufficient.")
-        st.write("Our goal is to help people affected by image-based abuse by investigating a method for recognizing previously reported material when it is uploaded again.")
+        st.write("A harmful image can be reported and removed, yet edited copies may keep circulating. That can prolong the harm for the person affected and create a repeated reporting burden.")
+        st.write("We investigate whether platforms could better recognize known images when their appearance changes, without incorrectly flagging unrelated content.")
         st.button("Open the scanner", type="primary", use_container_width=True,
                   on_click=go_to, args=("Scanner",))
     with b:
@@ -216,7 +236,7 @@ def render_home():
     st.divider()
     st.subheader("Our research question")
     st.markdown("""
-<div class="memesis-research"><p>How can ML-assisted image fingerprinting improve recognition of modified copies of known images while minimizing false positives?</p></div>
+<div class="memesis-research"><p>Can a lightweight machine-learning model combining multiple visual fingerprints recognize altered copies more reliably than a single perceptual hash, while minimizing false positives?</p></div>
 """, unsafe_allow_html=True)
     st.subheader("How it works")
     col1, col2, col3 = st.columns(3, gap="medium")
@@ -232,6 +252,15 @@ def render_home():
         with st.container(border=True):
             st.markdown("### 3. Evaluate")
             st.write("Use a small trained model, compare methods, and measure incorrect matches.")
+
+    st.subheader("What our research adds")
+    st.write("Image-copy screening already exists. Our project tests a specific, lightweight combination of four visual comparison features and compares it with a single pHash baseline on the same test pairs. We measure the trade-off between finding copies and making incorrect matches; we do not claim to have invented image fingerprinting or outperformed industry systems.")
+    with st.expander("How does Memesis relate to existing technology?"):
+        st.markdown("""
+        - **[StopNCII](https://stopncii.org/faq/)** provides an example of platform collaboration using established image fingerprints, including PDQ and PhotoDNA.
+        - **[SSCD](https://github.com/facebookresearch/sscd-copy-detection)** is an existing machine-learning approach to image-copy recognition.
+        - **Memesis** currently evaluates a small supervised classifier against an educational pHash baseline. A direct comparison with PDQ and SSCD is a next step, not a completed result.
+        """)
 
     st.button("Explore the accuracy lab", use_container_width=True,
               on_click=go_to, args=("Accuracy lab",))
@@ -277,14 +306,14 @@ def matching_gauge(score, cutoff, max_value, lower_is_closer):
 
 def render_scanner():
     st.header("Image scanner")
-    st.write("Choose a reference image and a test image. Compare their visual features to investigate whether they are copies.")
+    st.write("Simulate a platform receiving a new upload and comparing it against a known, previously reported image. This demo compares one image pair at a time, not a live report database.")
     st.caption("Use only harmless, non-sensitive images. The samples are fictional artwork; do not upload personal, private, or intimate photographs.")
     c1, c2 = st.columns(2, gap="large")
     ref_img = scan_img = None
     with c1:
         with st.container(border=True):
             st.subheader("1. Select a reference")
-            st.caption("This stands in for a previously reported and verified image.")
+            st.caption("Simulated verified report: a safe example representing an image already known to a platform.")
             ref_choice = st.selectbox("Reference image", ["Sample artwork A", "Sample artwork B", "Upload harmless test image"], key="reference_choice")
             if ref_choice == "Upload harmless test image":
                 ref_file = st.file_uploader("Upload reference", type=["png", "jpg", "jpeg"], key="ref",
@@ -299,7 +328,7 @@ def render_scanner():
     with c2:
         with st.container(border=True):
             st.subheader("2. Select a test image")
-            st.caption("Simulate an altered repost or select a different image.")
+            st.caption("Simulated new upload: test whether the submission is a copy of the reference.")
             mode = st.radio("Test source", ["Use a simulated modification", "Upload a harmless test image"], key="scanner_mode")
             if mode == "Use a simulated modification":
                 options = ["Original (no change)", *TRANSFORMS, "Unrelated image"]
@@ -364,6 +393,8 @@ def render_scanner():
             st.write("**Flags a copy**" if learned else "**Does not flag a copy**")
 
     st.caption(f'{int(simple)+int(learned)} of 2 methods flag a copy. The score measures visual correspondence only; it cannot determine whether the image is harmful or AI-generated.')
+    with st.expander("Why can the two methods disagree?"):
+        st.write("The baseline counts differing positions in one 64-bit visual fingerprint. The model learns from labeled pairs using four measurements: pHash distance, difference-hash distance, crop-aware distance, and color-histogram distance. It combines these signals into a match score rather than relying on a single distance. The chosen cutoff decides whether each method flags the pair; changing that cutoff does not change the measured score.")
     st.button("See how the methods perform across many test images", on_click=go_to,
               args=("Accuracy lab",), use_container_width=True)
 
@@ -404,6 +435,31 @@ def render_accuracy():
     a.metric("Test pairs", len(rows))
     b.metric("Actual copies", num_pos)
     c.metric("Unrelated pairs", num_neg)
+
+    st.subheader("Research finding at these thresholds")
+    with st.container(border=True):
+        b_result, ml_result, difference = st.columns(3)
+        b_result.metric("pHash recall", f'{base["recall"]:.1%}')
+        b_result.caption(f'{base["TP"]} of {num_pos} actual copies found')
+        ml_result.metric("ML-assisted recall", f'{learned["recall"]:.1%}')
+        ml_result.caption(f'{learned["TP"]} of {num_pos} actual copies found')
+        delta_pp = (learned["recall"] - base["recall"]) * 100
+        delta_copies = learned["TP"] - base["TP"]
+        difference.metric("Recall difference (ML − pHash)", f'{delta_pp:+.1f} pp')
+        if delta_copies > 0:
+            difference.caption(f'{delta_copies} additional actual copies detected by ML')
+        elif delta_copies < 0:
+            difference.caption(f'{-delta_copies} fewer actual copies detected by ML')
+        else:
+            difference.caption("Both methods found the same number of copies")
+        st.write(f'Incorrect flags among {num_neg} unrelated pairs: **pHash {base["FP"]} · ML {learned["FP"]}**.')
+        if base["FP"] == 0 and learned["FP"] == 0:
+            st.caption("Neither method incorrectly flagged an unrelated pair at these settings. Zero observed errors in a small test is not proof of zero real-world risk.")
+        else:
+            st.caption("Compare the extra copies recovered with the number of incorrect flags before interpreting a threshold as better.")
+    with st.expander("Training and test design"):
+        st.write("The demonstration model was trained on 216 labeled pairs (144 modified copies and 72 unrelated pairs) from 24 generated reference images. Both methods are evaluated on 90 separate pairs, including 60 modified copies and 30 unrelated pairs. The test reference images were not used during training, but the six modification types and settings are shared between training and testing.")
+        st.caption("This is a controlled, preliminary experiment—not a test of social media moderation or previously unseen kinds of edits.")
 
     st.subheader("Performance comparison")
     summary = pd.DataFrame([
@@ -492,6 +548,8 @@ def render_accuracy():
     st.altair_chart(style_chart(detection_chart), theme=None, use_container_width=True)
     st.dataframe(breakdown, hide_index=True, use_container_width=True)
     st.caption("Each modification has the same number of held-out copies in this experiment.")
+    crop = breakdown.loc[breakdown["Modification"] == "Crop + resize"].iloc[0]
+    st.write(f'**Example — cropped copies:** at these thresholds, pHash detected {int(crop["pHash detected"])} of {int(crop["Total copies"])}, and the ML method detected {int(crop["ML detected"])} of {int(crop["Total copies"])}.')
 
     with st.expander("Confusion counts and all test cases"):
         confusion = pd.DataFrame([
@@ -504,26 +562,29 @@ def render_accuracy():
         st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
     st.download_button("Download test results (CSV)", pd.DataFrame(rows).to_csv(index=False),
                        "memesis_experiment_results.csv", "text/csv")
-    st.caption("Try different thresholds, then record both the settings and the resulting metrics. Thresholds chosen by testing this dataset cannot establish performance on unseen real-world images.")
+    st.subheader("What these results can and cannot show")
+    st.write("The experiment measures copy recognition on generated artwork. It is too small to establish accuracy on real photographs or large-scale social media traffic. The baseline is a simple perceptual hash—not PDQ, PhotoDNA, or SSCD. A threshold chosen by inspecting these test results needs a new, independent validation set before it can be judged reliable.")
 
 
 def render_architecture():
     st.header("Architecture & next steps")
-    st.subheader("How the existing prototype works")
+    st.write("Our long-term goal is to help platforms extend protection beyond one reported upload. The diagram shows a proposed integration, not a live service.")
+    st.subheader("Proposed platform screening workflow")
     st.markdown("""
-    - **Perceptual hashing (pHash):** turns an image into a compact 64-bit representation of visual patterns. The baseline counts positions that differ.
-    - **Difference hashing (dHash):** measures neighboring brightness changes as another visual feature.
-    - **Crop-aware distance:** compares full-image and centrally cropped fingerprints.
-    - **Color histogram distance:** compares the distribution of red, green, and blue intensities.
-    - **ML-assisted comparison:** a logistic regression model learns how the four features distinguish copies from unrelated images in generated training artwork.
-    """)
-    st.subheader("A possible future platform workflow")
-    st.markdown("""
-    1. **Verified report:** a platform receives and verifies a report.
-    2. **Screen new upload:** a screening API compares visual features against an authorized index of reported images.
-    3. **Flag potential copies:** a separately validated model identifies possible matches for policy-governed review.
-    4. **Review and appeal:** protect privacy, evaluate evidence, and allow incorrect flags to be challenged.
-    """)
+<div class="memesis-flow" role="group" aria-label="Proposed platform workflow, not yet implemented">
+  <div class="memesis-flow-node"><strong>Verified report</strong><span>Authorized report and secure reference fingerprint index</span></div>
+  <div class="memesis-flow-arrow" aria-hidden="true">↓</div>
+  <div class="memesis-flow-node"><strong>New image upload</strong><span>The participating platform extracts visual features</span></div>
+  <div class="memesis-flow-arrow" aria-hidden="true">↓</div>
+  <div class="memesis-flow-node engine"><strong>Memesis screening engine</strong><span>Compare fingerprints and machine-learning match scores against known references</span></div>
+  <div class="memesis-flow-arrow" aria-hidden="true">↓</div>
+  <div class="memesis-flow-branches">
+    <div class="memesis-flow-node"><strong>No potential match</strong><span>Continue the platform's normal safety screening; not proof the image is safe</span></div>
+    <div class="memesis-flow-node review"><strong>Potential match</strong><span>Refer for appropriate review; support appeals for incorrect flags</span></div>
+  </div>
+</div>
+""", unsafe_allow_html=True)
+    st.caption("Only the image-pair comparison and evaluation are implemented today. Report verification, indexing, upload integration and review are future system components.")
     live, future = st.columns(2)
     with live:
         with st.container(border=True):
@@ -543,9 +604,29 @@ def render_architecture():
             - Evaluation with more diverse authorized examples
             - PDQ, SSCD, C2PA, and separate AI-origin detection
             """)
-    st.warning("This demonstration is not appropriate for real moderation decisions. A visual match, AI-origin classifier, or content credential cannot establish consent. Real systems require safeguards, privacy protections, verified reports, human review, and appeals.")
+    st.subheader("Safety and privacy by design")
+    st.write("The public prototype uses harmless artwork and must not receive sensitive or private images. A future platform would need verified reports, access-controlled fingerprints, minimized retention of original images, secure handling, human or policy-governed review, and an appeals process. These safeguards are design goals, not implemented deployment protections.")
+    st.warning("This demonstration is not appropriate for real moderation decisions. It does not identify every new AI-generated image, establish a person's consent, or automatically determine whether an image is harmful.")
+    with st.expander("Technical limitations and future validation"):
+        st.markdown("""
+        - **Generalization:** synthetic images and fixed modification settings do not represent the diversity of real photographs.
+        - **Sample size:** only 90 test pairs, including 30 unrelated pairs, cannot measure rare false positives reliably.
+        - **Benchmark:** compare with industry-oriented approaches such as PDQ and SSCD before making broader claims.
+        - **Threshold selection:** choose settings on a validation set, then test on independent data that has not guided the choice.
+        - **Scale:** the current application compares individual image pairs; searching a large authorized index and measuring performance are future work.
+        """)
+    with st.expander("How the existing model works"):
+        st.markdown("""
+        - **Perceptual hashing (pHash):** turns an image into a compact 64-bit representation of visual patterns. The baseline counts positions that differ.
+        - **Difference hashing (dHash):** measures neighboring brightness changes as another visual feature.
+        - **Crop-aware distance:** compares full-image and centrally cropped fingerprints.
+        - **Color histogram distance:** compares the distribution of red, green, and blue intensities.
+        - **ML-assisted comparison:** a logistic regression model learns how the four features distinguish copies from unrelated images in generated training artwork.
+        """)
+    st.markdown('<div class="memesis-research"><p>Reporting one harmful image should ultimately help protect people from its altered copies, too.</p></div>', unsafe_allow_html=True)
     st.markdown("""
     **Research starting points:**
+    - [Thorn Youth Perspectives survey, published July 2026](https://www.thorn.org/blog/youth-perspectives-survey-2025/)
     - [Meta ThreatExchange / PDQ](https://github.com/meta/ThreatExchange)
     - [Meta SSCD copy detection](https://github.com/facebookresearch/sscd-copy-detection)
     - [C2PA specifications](https://spec.c2pa.org/)
